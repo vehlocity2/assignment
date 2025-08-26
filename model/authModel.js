@@ -1,0 +1,9 @@
+const mongoose = require("mongoose")
+
+const authModel = new mongoose.Schema({
+    email : { type: String, required: true, unique: true},
+    password: { type: String, required: true}
+}, {timestamps: true})
+
+const Auth = mongoose.model("Auth", authModel)
+module.exports = Auth
