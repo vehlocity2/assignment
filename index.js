@@ -12,8 +12,12 @@ mongoose.connect(process.env.MONGO_URL).then(()=>(
 })
 
 const AuthRoutes = require('./routes/authRoutes')
+const AdminRoutes = require('./routes/adminRoutes')
+const ManagerRoutes = require('./routes/managerRoutes')
 
 app.use('/api/v2/auth', AuthRoutes)
+app.use('/api/v2/admin', AdminRoutes)
+app.use('/api/v2/manager', ManagerRoutes)
 
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`)

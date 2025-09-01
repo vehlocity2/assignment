@@ -1,9 +1,14 @@
-const { SignUp } = require('../controllers/authController')
+// import ValidateToken from '../middlewares/validateToken';
+
+const { SignUp, SignIn, AdminSignUp } = require('../controllers/authController')
 
 const express = require('express')
 const router = express.Router()
 
 router.post('/signup', SignUp);
+router.post('/signin', SignIn);
+router.post('/admin/signup', AdminSignUp)
+// router.get('/signup/validate', ValidateToken)
 
 
 module.exports = router

@@ -2,12 +2,13 @@ const bcrypt = require("bcrypt")
 const jwt = require("jsonwebtoken")
 const Auth = require("../model/authModel")
 const User = require("../model/userModel")
-const path = require("path")
+// const Admin = require("../model/adminModel")
+// const path = require("path")
 const dotenv = require("dotenv").config()
 
 
 const SignUp = async(req, res)=>{
-    const { email, password, age, name, role } = req.body
+    const { email, password, age, name} = req.body
     if (!email || !password || !age || !name) {
         res.status(400).json({ message: "All fields are needed"})
     }
@@ -20,7 +21,6 @@ const SignUp = async(req, res)=>{
         {
             name,
             age,
-            role: role || "user"
         }
     )
     const HashedPassword = await bcrypt.hash(password, 10)
@@ -30,7 +30,9 @@ const SignUp = async(req, res)=>{
        const authData = new Auth({
         userId,
         email,
-        password: HashedPassword
+        password: HashedPassword,
+        isAdmin: false,
+        isManager: false
        })
        await authData.save()
        res.status(201).json({ message: "User created successfully" })
@@ -38,6 +40,39 @@ const SignUp = async(req, res)=>{
         res.status(500).json({ message: error.message})
     }
 
+}
+
+
+
+const AdminSignUp = async (req, res)=>{
+    const { email, password , age, name } = req.body
+    if (!email || !password || !age || !name) {
+        return res.status(404).json({ message: "Fill in all inputs fields "})
+    }
+    const isEmail = await Auth.findOne({ email })
+    if (isEmail) {
+        return res.status(404).json({ message: "email already exist"})
+    }
+    const HashedPassword = await bcrypt.hash(password, 10)
+    const admin = new User({
+        name,
+        age
+    })
+    try {
+        const newAdmin = await admin.save()
+        let userId = newAdmin._id
+        const authData = new Auth({
+            userId,
+            email,
+            password: HashedPassword, 
+            isAdmin: true,
+            isManager: false
+        })
+        await authData.save()
+        return res.status(201).json({ message: " You've signed up successfully"})
+    } catch (error) {
+        res.status(500).json({ message: error.message})
+    }
 }
 
 const SignIn = async(req,res) =>{
@@ -54,8 +89,19 @@ const SignIn = async(req,res) =>{
         return res.status(400).json({ message: "invalid Password"})
     }
 
-    const token = jwt.sign({id: user.userId}, process.env.JWT_SECRETS, {expiresIn: "1hr"})
+    console.log("User from Auth:", user)
+    console.log("UserId:", user.userId)
+
+    const payLoad = {
+        userId: user.userId,   // 👈 correct field name
+        email: user.email,
+        isAdmin: user.isAdmin,
+        isManager: user.isManager
+    };      
+    console.log("Payload before signing:", payLoad)
+    const token = jwt.sign(payLoad, process.env.JWT_SECRET, {expiresIn: "1hr"})
     res.cookie("access_token", token, { httpOnly: true, path: '/'})
+    return res.status(200).json({ message: "Login successful"})
 }
 
 
@@ -63,5 +109,6 @@ const SignIn = async(req,res) =>{
 
 module.exports = {
     SignUp,
-    SignIn
+    SignIn,
+    AdminSignUp,
 }
